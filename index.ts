@@ -2,6 +2,13 @@ import type { InputsUnion, InputsUnion1 } from '@openrouter/agent';
 import { OpenRouter } from '@openrouter/sdk'
 import type { FunctionCallOutputItem, OutputFunctionCallItem, ResponsesRequestToolFunction } from '@openrouter/sdk/models';
 import { $ } from 'bun'
+import express from 'express'
+import cors from 'cors'
+import path from 'path'
+
+const app = express();
+app.use(express.json());
+app.use(cors());
 
 const wheatherExecute = function(city:string){
   return 89;
@@ -79,12 +86,6 @@ const client = new OpenRouter({apiKey:process.env.OPENROUTER_API_KEY});
 
 const MODEL = 'openrouter/free';
 const instructions = 'You are a helpful coding assistant'
-const task = 'what does this repo do https://github.com/AOSSIE-Org/OrgExplorer'
-
-const input:InputsUnion1[] = [{
-  role:'user',
-  content:task
-}]
 
 async function callLLM(input:InputsUnion1[]){
   const result = await client.responses.send({
@@ -129,27 +130,49 @@ async function getToolResponse(toolcall:OutputFunctionCallItem):Promise<Function
   };
 }
 
-let iterationsDone = 0;
-const totalIterations = 10;//8 lga skta hai 9 wala 0 toolcall hona chahiye
-let finalText:string|undefined;
 
-while(iterationsDone<totalIterations){
-  iterationsDone++;
-  const response1 = (await callLLM(input));
-  const toolcalls = response1.output.filter(res=>res.type=='function_call');
 
-  if(toolcalls.length===0){
-    finalText = [...response1.output].reverse().find(item=>item.type==='message')?.content.find(c=>c.type==='output_text')?.text??'';
-    break;
+app.post('/',async (req,res)=>{
+
+  const task = req.body.task;
+
+  const input:InputsUnion1[] = [{
+    role:'user',
+    content:task
+  }]
+
+  let iterationsDone = 0;
+  const totalIterations = 10;//8 lga skta hai 9 wala 0 toolcall hona chahiye
+  let finalText:string|undefined;
+  
+  while(iterationsDone<totalIterations){
+    iterationsDone++;
+    const response1 = (await callLLM(input));
+    const toolcalls = response1.output.filter(res=>res.type=='function_call');
+  
+    if(toolcalls.length===0){
+      finalText = [...response1.output].reverse().find(item=>item.type==='message')?.content.find(c=>c.type==='output_text')?.text??'';
+      break;
+    }
+  
+    for(const toolcall of toolcalls){
+      input.push(await getToolResponse(toolcall));
+    }
   }
 
-  for(const toolcall of toolcalls){
-    input.push(await getToolResponse(toolcall));
-  }
-}
-
+  
 if(finalText===undefined){
-  throw new Error('maximum toolcalls reached');
+  return res.status(409).json({message:'maximum toolcalls reached'})
 }
 
-console.log(finalText);
+  return res.json({message:finalText});
+})
+
+app.get("/", (req, res) => {
+  res.sendFile(path.join(process.cwd(), "media/index.html"));
+});
+
+export default app;
+
+// const PORT = process.env.PORT;
+// app.listen(PORT,()=>{console.log(`listening on PORT : ${PORT}`)});
