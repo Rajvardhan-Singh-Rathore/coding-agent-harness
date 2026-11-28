@@ -5,9 +5,13 @@
   "private": true,
   "scripts": {
     "typecheck": "bun check"
+    "start": "bun api/index.ts"
   },
   "devDependencies": {
-    "@types/bun": "latest"
+    "@types/bun": "^1.4.5",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/vscode": "^1.146.0"
   },
   "peerDependencies": {
     "typescript": "^7"
@@ -19,6 +23,7 @@
     "express": "^5.3.0",
     "path": "^0.12.7",
     "react-icons": "^5.7.0",
+    "vscode": "^1.1.37",
     "zod": "^4.6.7"
   },
   "contributes": {

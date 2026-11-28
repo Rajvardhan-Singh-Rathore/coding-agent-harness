@@ -111,7 +111,7 @@ async function callLLM(input:InputsUnion1[]){
 }
 
 async function getToolResponse(toolcall:OutputFunctionCallItem):Promise<FunctionCallOutputItem>{
-  if(!(toolcall.name !== 'wheather_tool' || toolcall.name !== 'bash') ){
+  if((toolcall.name !== 'wheather_tool' && toolcall.name !== 'bash') ){
     throw new Error('no such tool exist')
   }
   let ToolResponse;
@@ -168,11 +168,15 @@ if(finalText===undefined){
   return res.json({message:finalText});
 })
 
-app.get("/", (req, res) => {
-  res.sendFile(path.join(process.cwd(), "media/index.html"));
+app.get("/", (req:any, res:any) => {
+  res.sendFile(path.join(process.cwd(), "media","index.html"));
 });
 
-export default app;
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Server running on port ${PORT}`);
+});
 
 // const PORT = process.env.PORT;
 // app.listen(PORT,()=>{console.log(`listening on PORT : ${PORT}`)});
