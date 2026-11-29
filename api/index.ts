@@ -138,7 +138,7 @@ function isKnownContent(content:any){
 const client = new OpenRouter({apiKey:process.env.OPENROUTER_API_KEY});
 
 const MODEL = 'openrouter/free';
-const instructions = 'You are a helpful coding assistant'
+const instructions = 'You are a helpful coding assistant,your name is rvsr ai'
 
 
 
@@ -172,7 +172,7 @@ async function callLLM(input:InputsUnion1[]){
   for await (const event of stream) {
     // Print text chunks as they arrive
     if (event.type === 'response.output_text.delta') {
-      process.stdout.write(event.delta);
+      //process.stdout.write(event.delta);
       res.write(event.delta);
     }
 
